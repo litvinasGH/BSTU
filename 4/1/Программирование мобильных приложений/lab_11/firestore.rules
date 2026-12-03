@@ -1,0 +1,119 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isStaff() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'manager'];
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn();
+
+      // Роль всегда создаётся как user. Назначать admin/manager можно
+      // только доверенным администратором через консоль/сервер.
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasAll([
+          'uid', 'name', 'handle', 'avatarPath', 'role', 'bio',
+          'followers', 'following', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid', 'name', 'handle', 'avatarPath', 'role', 'bio',
+          'followers', 'following', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == userId
+        && request.resource.data.role == 'user'
+        && request.resource.data.followers is int
+        && request.resource.data.following is int;
+
+      // Пользователь может редактировать только публичные поля профиля.
+      // uid, роль, счётчики и дата создания остаются неизменными.
+      allow update: if isOwner(userId)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.followers == resource.data.followers
+        && request.resource.data.following == resource.data.following
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'handle', 'bio', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      match /favorites/{postId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['postId', 'addedAtMillis'])
+          && request.resource.data.postId == postId
+          && request.resource.data.addedAtMillis is int;
+        allow delete: if isOwner(userId);
+      }
+
+      // Приватный email и FCM-токены доступны только владельцу аккаунта.
+      match /private/{document=**} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    match /posts/{postId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'authorId', 'authorName', 'avatarPath', 'createdAtMillis',
+          'subgroup', 'text', 'imagePaths'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'authorId', 'authorName', 'avatarPath', 'createdAtMillis',
+          'subgroup', 'text', 'imagePaths', 'updatedAt'
+        ])
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.createdAtMillis is int
+        && request.resource.data.text is string
+        && request.resource.data.imagePaths is list;
+
+      // Автор или staff могут редактировать содержимое, но не владельца
+      // публикации и не её исходную дату создания.
+      allow update: if signedIn()
+        && (resource.data.authorId == request.auth.uid || isStaff())
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.createdAtMillis == resource.data.createdAtMillis
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'subgroup', 'text', 'imagePaths', 'updatedAt'
+        ]);
+
+      allow delete: if signedIn()
+        && (resource.data.authorId == request.auth.uid || isStaff());
+    }
+
+    match /stories/{storyId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'userId', 'userName', 'avatarPath', 'imagePath', 'createdAtMillis'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'userId', 'userName', 'avatarPath', 'imagePath', 'createdAtMillis'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.createdAtMillis is int;
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAtMillis == resource.data.createdAtMillis
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'userName', 'avatarPath', 'imagePath'
+        ]);
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

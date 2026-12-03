@@ -13,7 +13,7 @@ import (
     "time"
 )
 
-// JSON-RPC запрос
+
 type RPCRequest struct {
     JSONRPC string `json:"jsonrpc"`
     Method  string `json:"method"`
@@ -21,13 +21,13 @@ type RPCRequest struct {
     ID      int    `json:"id"`
 }
 
-// JSON-RPC ошибка
+
 type RPCError struct {
     Code    int    `json:"code"`
     Message string `json:"message"`
 }
 
-// JSON-RPC ответ
+
 type RPCResponse struct {
     JSONRPC string          `json:"jsonrpc"`
     Result  json.RawMessage `json:"result"`
@@ -35,7 +35,7 @@ type RPCResponse struct {
     ID      json.RawMessage `json:"id"`
 }
 
-// HTTP-клиент
+
 var httpClient = &http.Client{
     Timeout: 10 * time.Second,
 }
