@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "504747184915",
+    "firebase_url": "https://social-network-lab-ec17c-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "social-network-lab-ec17c",
+    "storage_bucket": "social-network-lab-ec17c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:504747184915:android:5cb95e7534e38c73a100e6",
+        "android_client_info": {
+          "package_name": "com.example.lab_4"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "504747184915-2fndilt7g3h681an2g5rqkqb0sh038pq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.lab_4",
+            "certificate_hash": "ff8d0037a176636e373d3725882cba17af679dab"
+          }
+        },
+        {
+          "client_id": "504747184915-oqj0l9dgikn61jdoa10lb5m21spf30is.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDMEefolDYnRdYE40g5f5_CNihwXzNusD8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "504747184915-oqj0l9dgikn61jdoa10lb5m21spf30is.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "504747184915-j0pl68v6l20936mfrtn9s46i8c3hpaf8.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.lab4"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

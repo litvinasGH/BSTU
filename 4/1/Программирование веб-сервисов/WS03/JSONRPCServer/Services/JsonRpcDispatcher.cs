@@ -15,7 +15,6 @@ public class JsonRpcDispatcher
 
     public async Task<object?> ProcessAsync(JsonElement request)
     {
-        // Пакетная обработка
         if (request.ValueKind == JsonValueKind.Array)
         {
             if (request.GetArrayLength() == 0)
@@ -33,7 +32,6 @@ public class JsonRpcDispatcher
                     responses.Add(response);
             }
 
-            // Если все запросы были уведомлениями
             if (responses.Count == 0)
                 return null;
 
@@ -51,7 +49,6 @@ public class JsonRpcDispatcher
         if (request.ValueKind != JsonValueKind.Object)
             return CreateError(null, -32600, "Invalid Request");
 
-        // Получаем ID
         if (request.TryGetProperty("id", out var idElement))
         {
             hasId = true;
@@ -59,15 +56,14 @@ public class JsonRpcDispatcher
             if (idElement.ValueKind != JsonValueKind.Null)
                 id = idElement.Clone();
         }
-
-        // Проверяем версию протокола
+        
         if (!request.TryGetProperty("jsonrpc", out var version) ||
             version.GetString() != "2.0")
         {
             return CreateError(id, -32600, "Invalid Request");
         }
 
-        // Получаем название метода
+
         if (!request.TryGetProperty("method", out var methodElement) ||
             methodElement.ValueKind != JsonValueKind.String)
         {
@@ -120,7 +116,6 @@ public class JsonRpcDispatcher
                     return CreateError(id, -32601, "Method not found");
             }
 
-            // Уведомления не получают ответ
             if (!hasId)
                 return null;
 
